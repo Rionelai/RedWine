@@ -22,7 +22,11 @@ jobs:
       - uses: actions/github-script@v7
         env:
           REPLY: |
-            Please attach both logs from the run that went wrong. Without them we can only guess. Paste `%LOCALAPPDATA%` into the address bar of File Explorer to get there.
+            Please attach the logs from the run that went wrong. Without them we can only guess.
+
+            **Easiest:** close the game, double-click `Report-Logs.cmd` (beside `victory.exe`) and drag the zip it puts on your Desktop into a comment here. It takes your Windows user name and PC name out of the logs first.
+
+            By hand instead: paste `%LOCALAPPDATA%` into the address bar of File Explorer to get there.
 
             1. The play log, in `%LOCALAPPDATA%\victory\logs\`: the newest `victory-nvidia-play-<date>-<time>-<number>.log` (from `victory.exe`) or `victory-nvidia-<date>-<time>.log` (from the script launcher). The window shows its path at the start, on the line `Log: ...`.
             2. The crash log: `%LOCALAPPDATA%\VIctory\data\7952987A\crashes.log`, and, if there is one from that run, the newest `victory-<date>-<time>-<number>.crash.log` in `%LOCALAPPDATA%\VIctory\data\7952987A\temp\`.

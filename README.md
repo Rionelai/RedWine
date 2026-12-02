@@ -61,6 +61,16 @@ the earlier README of the base is kept in [docs/README-upstream.md](docs/README-
    closed early, the next start carries on. Later starts take seconds.
 4. In the game: **F1** settings, **F3** stats panel, **F2** what limits the frame rate.
 
+## Reporting a problem or sharing results
+
+Close the game and double-click **`Report-Logs.cmd`** (beside `victory.exe`). It
+puts the newest logs, your F1 settings and your PC's specs (Windows, CPU, RAM
+and GPU models) in a zip on your Desktop, with your
+Windows user name and PC name taken out, and opens the
+[new issue](https://github.com/Rionelai/RedWine/issues/new/choose) page: pick the
+kind of report and drag the zip in. Nothing is uploaded unless you attach it.
+Logs from good runs on other PCs help as much as crash reports.
+
 ## Tested on
 
 | PC | Settings | Result |

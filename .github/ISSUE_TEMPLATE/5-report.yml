@@ -32,9 +32,9 @@ body:
   - type: input
     id: release
     attributes:
-      label: VIctory release or commit
+      label: RedWine release or commit
       description: F3 shows it on the panel (BUILD ...).
-      placeholder: v2026.11.28.03
+      placeholder: v0.1.0
     validations:
       required: true
   - type: textarea
@@ -47,9 +47,8 @@ body:
     attributes:
       label: Logs
       description: |
-        Drag both files into this box. Paste `%LOCALAPPDATA%` into the address bar of File Explorer to get there.
-        1. The play log, in `%LOCALAPPDATA%ictory\logs\`: the newest `victory-nvidia-play-<date>-<time>-<number>.log`. The window shows its path at the start, on the line `Log: ...`.
-        2. The crash log: `%LOCALAPPDATA%\VIctory\data952987A\crashes.log`, and the newest `victory-<date>-<time>-<number>.crash.log` in `%LOCALAPPDATA%\VIctory\data952987A	emp\` if there is one from that run.
+        Easiest: close the game, double-click `Report-Logs.cmd` (beside `victory.exe`), and drag the zip it puts on your Desktop into this box. It takes your Windows user name and PC name out of the logs first.
+        By hand instead: in File Explorer, paste `%LOCALAPPDATA%\victory\logs` and attach the newest `victory-nvidia-play-...log`, plus `%LOCALAPPDATA%\victory\data\7952987A\crashes.log` and the newest `.crash.log` in `%LOCALAPPDATA%\victory\data\7952987A\temp` if there are any.
     validations:
       required: false
   - type: dropdown
