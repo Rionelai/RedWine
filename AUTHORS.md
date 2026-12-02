@@ -1,0 +1,406 @@
+# Authors
+
+RedWine was put together by Rionelai, with Claude (Anthropic), from the work of the projects
+named in the README. Everyone below wrote code that is in it, in VIctory, VIctory-NVIDIA,
+foxhound and the forks they merged, as recorded in their history (names as they signed
+their commits; most commits first). Thank you.
+
+- trustno1-coder
+- Marvis
+- 101Leafy
+- readmet3xt-lab
+- James
+- Manley.B
+- fuzeofficial
+- fxceless
+- ghptc
+- Duff
+- JoeY54
+- FIocker
+- Yumaste
+- Cannnabis
+- Maraco91
+- Vyacheslav Venglovsky
+- qlfu
+- Gauss999
+- Manuel Pérez
+- Nazzgy
+- Davide
+- TG0000
+- marquezini
+- 给伊莉雅补魔
+- 0xkn0wh3r3
+- Claude
+- Jeremy Goldberg
+- Jesper-Andersson
+- dyshay
+- quaternion
+- r4.
+- nidea1
+- steven-seagull27
+- 9hvn9yt2vk-netizen
+- Enzo Souza Duarte
+- Ethan Anderson
+- Ondra97
+- Wiktorxd-1
+- cccw
+- ifBars
+- kp
+- mikey
+- tedin7
+- AwkGrep256
+- Luiz Neves
+- banaanpapa
+- erax4193
+- mizzied
+- superboynick
+- tikD1337
+- EatCodeSleep2
+- LF2000 Builder
+- Noname0202
+- fever308
+- wike1701
+- Blitzball996
+- Codex
+- Diego Casares
+- IronMan
+- Lyrnc
+- Mikael Järvinen
+- NemesisDawn
+- Shawn
+- adwen-007
+- simbaui4life
+- yeedgrthfgv
+- 1mosce
+- AnoHunted
+- BastienRdz
+- Erwan Leboucher
+- LucaruluDev
+- NotADonky43
+- Starchaser1024
+- Tex
+- VI Personal
+- VIREX
+- Yoshi-233
+- codec_d
+- fox-5090
+- jaschinski97-ops
+- raffclar
+- shawn
+- Codex Assistant
+- CowboyBingus
+- Damokles2
+- Santiago Quiceno Puerta
+- Travis Johnson
+- ballsimulation
+- icdmkg2
+- mattiolocoding
+- mint17
+- shym_v
+- AlanQiang0418
+- Andrea Casale
+- BaggyALPHA
+- Biskwit
+- Capt-Speed
+- CristianCiubancan
+- CuteBooty
+- Czer0xx
+- Dominik Fuchs
+- GANESH.G R
+- Henrique Bueno
+- KoLolX3
+- Kyle Soderlund
+- Louis Faust
+- Mateo
+- Mericas77
+- Mit1123
+- Nosheboo
+- Pedro Castro
+- Pedro Fortunato
+- RB-404
+- Saitken91
+- Sebastian
+- VIctory contributor
+- Vanthys
+- Vladimir
+- Yaekai
+- Yuanzer
+- aventureroestelar-source
+- cnuonr
+- gertvw23
+- hophaver
+- illuminatedfellow
+- invismann
+- kc01-8
+- lameloball2813-ui
+- nathanbzrr
+- spacede
+- tyr0nsur
+- uiliannn
+- wrq2007
+- xiepeixuan
+- yujqitm
+- 73N1X
+- Aws
+- Babu Akhil
+- Chris James
+- Electricrocks
+- EspressU
+- Exorion
+- Hermes Agent
+- Indy2l
+- JCreecher
+- Nick Bell
+- PsyloZ
+- Rafa7046
+- Richard
+- Stas Darevskiy
+- Tolko
+- Walking Sim Game
+- Yorivel
+- adam
+- cwWwWwW
+- dheerajc8073
+- fromrivertothesea
+- g25367329-alt
+- gilmar-sales
+- henriazz10
+- hussainmussa
+- psttt432454
+- regiumlepidi
+- spook40
+- t90
+- tharun-37
+- timorjay
+- unueberlegt
+- usehoplite[bot]
+- whoalin1
+- 0x4e454f
+- ACSchafer
+- Abdellah K.
+- Advait Palve
+- AgneyaK
+- Ahyildiz
+- BE29ZZ
+- BlackBookOfficial
+- Bloxive
+- Calvix2k
+- Carlos Sant'Anna
+- Dathinel
+- David Palacios
+- Demos974
+- Devin
+- Diego
+- DocBlack89
+- DoubleD17
+- Eduardo Bertozzi
+- Eduardo Oliveira
+- Elijah Rosen
+- Giuseppe Rainone
+- HailLucifer666
+- Jake
+- Jonathan
+- Kajcsi
+- Keshav Bihani
+- Kikoarl
+- LUIS LARIOS
+- LaunchDoesntCode
+- Local Test
+- Luca121
+- Lucas Caldeira
+- Luiz Otavio Mello de Campos
+- Maledetto
+- Michael Strassburger
+- MrSquirrel489
+- Nixitov
+- Nostyxx
+- NuraadGit
+- Omeya Sawant
+- P2GR
+- Peter Großmann
+- Pierrespeick
+- Pietro
+- SkivHisink
+- SlopComp
+- Thomas Askharoun
+- Togicx
+- VIctory performance research
+- Vax
+- Victorywillbeours222
+- Walid ben miled
+- Yoruiopz
+- ZazaJr24
+- aidanthehorrible
+- alessiodeia
+- artor410
+- ashrafsdrop
+- broccolize
+- bvtterbroot
+- cosminn1337
+- cxccxc
+- dcastell1
+- divyeshganta
+- flav
+- fluffyflattershy-afk
+- heromike405-arch
+- igoroliveiradevv
+- imjustprism
+- itsRevela
+- jhon17parizotto-byte
+- julio
+- krofty
+- lordon1a
+- masteraapjes
+- meower
+- mgunes1311-lab
+- moe-miau
+- nino-exe
+- oddiums
+- pes7
+- pgm1207
+- popsterrs
+- qramiq
+- shreezzz
+- smolpupperino
+- spk
+- thesubtleties
+- upipibi
+- victory-contributor
+- vvzxcvv
+- warmooff-ops
+- yumaste
+- 蜃晞芒
+- Abolfazl Montazer
+- Adamit0
+- Afutuga
+- Alex Pogorov
+- Alilou92
+- Alxspb
+- ArnoX5
+- AsterionXeity
+- BackseatDrivers-Unbound
+- Barbital11111
+- Bora Sevim
+- Brazzo978
+- Bruno Magalhães
+- Burak Bayraktaroglu
+- CDworks-Design
+- Caillou
+- Cuon7
+- DenseCow
+- DexNom
+- DiosET3RN0
+- DueTonight
+- ElectroBroskie
+- FaLLenSkiLL
+- Fama Roman
+- Fleurrenza
+- Gabriele Cabrini
+- Gaussian
+- Gilles
+- Hamody47YT
+- Harnoor Singh
+- ItsMK1
+- JARVIX
+- JRamos1993
+- Jeremy Ruiz
+- Jineggegg
+- John
+- Jose
+- JuanF007
+- KelvinSilvaDev
+- L-696
+- Local engineering
+- Luiz Gustavo Benicio Neves
+- M4gnif1cus
+- MMaddoux
+- Mateus Biegalski
+- Matheus
+- Melow-code
+- Mumogg
+- Noelmo Melo
+- OGShotz
+- Pototoooo
+- RVZO6
+- RanoGames
+- Rayane Daoudi
+- Sadounet01
+- Saul5662
+- Sebastian Kondratowicz
+- Sinan Mutlu
+- SmallDevBigNothing
+- Surendher R
+- T1bolus
+- ThePerfomance
+- Theconesfm
+- Tigran Zhampeissov
+- Trillazill
+- Tristan1019-user
+- Vladislav
+- Wazzabeee
+- Xiaobonor
+- Your Name
+- Yusuf Al-Khawaldeh
+- Yve
+- ZBZD-p
+- a
+- abilliontokens
+- adhd-speed
+- armin
+- bigboss22869
+- borntofrag
+- brucegrapes
+- burgmarcos
+- chaseb64
+- compaccount1-coder
+- cxchhh
+- danielibabet
+- derkoch1337
+- dsh38
+- duckey-dev
+- dys
+- egehan9129
+- elsi06
+- gilmarcs
+- grosterr
+- harrisotiropoulos-jpg
+- heresfilly09
+- iBooM72
+- ismailchaka1
+- joeypercia
+- justrealyme
+- k0ma
+- ldanyyl
+- mikan123pro
+- mstrmoos
+- noahp
+- notquiteog
+- nyxctura
+- openragee
+- pharos-off
+- remijn
+- robzombie91
+- saltdam36
+- sansj24k
+- sdelectron
+- seabed-dev
+- sharan104
+- slyde
+- superhero-520
+- theOleksiyHoncharov
+- tribbedev
+- trustno1-code
+- tupacfan04
+- txmazing
+- victory-4060
+- vilanxVI
+- vilaris
+- viper-community
+- wish131400
+- wzl271
+- xss3009
+- xteral67
+- yanggx98
+- zicrwang
+- 李雨峰
+- 王锐琪

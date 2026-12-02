@@ -1,0 +1,73 @@
+Windows GDK build integration (October 2026, edition 261000)
+=========================================================
+
+Build from this source tree, in PowerShell:
+  .\scripts\build-gdk.ps1
+
+This discovers the GDK registration, selects edition 261000, initializes the
+installed x64 MSVC environment, tests victory-hle/GPU/shader/loader/CLI, checks the diagnostics build,
+then builds victory.exe with the gdk-validation Cargo feature. The default output
+is ..\vn-gdk-2610-target\release\victory.exe. -TargetDir overrides it. The script
+restores its process environment on return. It does not install or run anything
+from the SDK, change system settings, download files, or execute a title.
+
+Other options: -Action Test|Check|Build|All (default All), -GdkRoot <install root>,
+-Edition <six digits>, -TestFilter <Rust test filter>. A missing edition or failed
+test/compiler stops the script. The SDK's own grdk.h must match the chosen edition.
+For other editions, successful tests establish only the covered shared ABI.
+
+In an existing x64 MSVC prompt you can instead set VICTORY_GDK_EDITION_DIR to
+the edition directory and run cargo build --release -p victory --locked
+--features gdk-validation. GameDKCoreLatest is the fallback edition directory.
+The C++ adapter includes windows/include explicitly and uses the Windows MSVC
+target. It does not add xbox include, library, or compiler directories to PATH.
+
+What the SDK contributes
+------------------------
+Our C++ adapter compiles against the installed Windows GDK headers. It derives
+71 sizeof/alignof/offsetof facts for GUID, XAsyncBlock, XAsyncProviderData,
+XVersion, XSystemAnalyticsInfo, XPackageInstallationProgress, XGameSaveContainerInfo,
+XGameSaveBlobInfo, and GameInput gamepad/key/mouse states. Another 25 checks cover
+the async provider opcodes, queue ports, and input kinds/buttons. These are
+compared with the actual Rust types/constants, including private input types.
+Header changes invalidate the adapter's build. No SDK header text or library
+is copied into the source archive or executable distribution.
+
+The first SDK comparison exposed a real mismatch: XVersion was aligned to two
+bytes, but the GDK's union requires eight. Version now has repr(C, align(8)),
+which also corrects the containing AnalyticsInfo alignment. Field offsets and
+sizes stay the same. The original failing comparison is retained in validation
+logs; the fixed build passes it.
+
+An offline C++ conformance test uses SDK-declared function-pointer signatures to
+call our Rust queue and async implementations. It passes an actual C++ XAsyncBlock
+through Begin/pending/Complete/completion callback/result-size/short-buffer/
+GetResult/cleanup, and checks manual-port separation and queue termination.
+This exercises a foreign caller and real structure writes, not just constants.
+It does not call Microsoft's runtime, sign in, access saves or contact services.
+
+The GDK-built executable checks the covered ABI before title loading, and has a
+standalone check that does not load a title or initialize D3D12:
+  victory.exe gdk-check
+An ordinary Cargo build without this feature does not need an installed GDK.
+It retains the corrected Version alignment. No shader translator/cache-key,
+game-patch, graphics, frame-generation or saved-setting defaults are changed.
+
+Scope and limits
+----------------
+This is a GDK-validated Windows compatibility-layer build. It is NOT a native
+Xbox build and does not replace the entire HLE with Microsoft's PC runtime.
+PC services require their own title identity, accounts and supported PC contracts;
+our title still uses the existing offline console compatibility implementation.
+The checks above do not establish complete API or gameplay compatibility.
+
+Xbox libraries and console shader compilers target Xbox hardware/OS; selecting
+them does not make Xbox command streams/shaders execute on an NVIDIA Windows
+driver. VIctory's graphics translation, memory handling, and NVIDIA D3D12 backend
+remain necessary. No SDK-derived FPS gain is claimed. Xbox-restricted SDK source,
+tools, libraries and redistributables are not incorporated or redistributed.
+Only the shared Windows GDK declarations used for these checks are consumed.
+
+The owner confirmed the SDK came through an authorized Xbox developer account.
+Keep the SDK installed locally; supply matching VIctory source with shared builds,
+and do not bundle Microsoft's SDK or installation media.
