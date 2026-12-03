@@ -27,10 +27,10 @@ go up.
 1. Check [docs/troubleshooting.md](docs/troubleshooting.md), then try the latest release.
 2. Search the open and closed issues. If yours is open, add your logs and
    hardware there instead of opening another.
-3. Otherwise, open one issue per problem, with both logs (see the top of the
-   [README](README.md)), your GPU, Windows version and release.
+3. Otherwise, open one issue per problem: close the game, run `Report-Logs.cmd`
+   and attach the zip it makes (logs, settings and PC specs, names taken out).
 
-Ask questions in [Issues](https://codefloe.com/TrustNo1/Darner/issues).
+Ask questions in [Issues](https://github.com/Rionelai/RedWine/issues).
 
 ## Sending a pull request
 
@@ -39,16 +39,10 @@ Ask questions in [Issues](https://codefloe.com/TrustNo1/Darner/issues).
 2. Comment `/claim` on the issue, if there is one, or open a draft pull request
    early. A claim only tells others you're working on it; it doesn't reserve the issue.
 3. Make one change per pull request, on a branch from the latest `main`.
-4. Fill in the template. If it fixes an issue, write `Fixes #123`. Start the title
-   with tags such as `[pr-fix][memory]`, which a bot turns into
-   [labels](https://codefloe.com/TrustNo1/Darner/labels).
+4. Fill in the template. If it fixes an issue, write `Fixes #123`.
 5. Say what you tested and what you didn't. For speed claims, give before and
    after numbers from the same scene, settings and hardware.
 6. Before opening another, update or close any of yours that conflict with `main`,
    and close any that are no longer needed.
-7. Want the Contributor role on our Fluxer server? Put your Fluxer ID in the pull
-   request (the template has a line for it; type `!myid` in the server to get it).
-   The role is given automatically once the pull request is merged.
-
-**A green tick may come only from the label bot.** The build and tests passed only
-if the `check` job of the `CI` workflow did.
+7. There is no CI: run `cargo test --workspace --locked` and
+   `cargo clippy --workspace --all-targets --locked -- -D warnings` yourself and say so.
