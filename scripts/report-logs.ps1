@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $issues = 'https://github.com/Rionelai/RedWine/issues/new/choose'
 
-$home_ = if ($env:VICTORY_HOME) { $env:VICTORY_HOME } else { Join-Path $env:LOCALAPPDATA 'victory' }
+$home_ = if ($env:DARNER_HOME) { $env:DARNER_HOME } else { Join-Path $env:LOCALAPPDATA 'darner' }
 $logs = Join-Path $home_ 'logs'
 $data = Join-Path $home_ 'data\7952987A'
 
@@ -22,7 +22,7 @@ $crashes = Join-Path $data 'crashes.log'
 if (Test-Path $crashes) { $picked += Get-Item $crashes }
 $crash = Get-ChildItem (Join-Path $data 'temp') -Filter '*.crash.log' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($crash) { $picked += $crash }
-$settings = Join-Path $home_ 'victory-settings.txt'
+$settings = Join-Path $home_ 'darner-settings.txt'
 if (Test-Path $settings) { $picked += Get-Item $settings }
 
 if (-not $play) {

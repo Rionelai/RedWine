@@ -32,7 +32,7 @@ try {
     Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
     Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
     $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
-    $env:VICTORY_GDK_EDITION_DIR = $editionDir
+    $env:DARNER_GDK_EDITION_DIR = $editionDir
     if (!$TargetDir) { $TargetDir = Join-Path (Split-Path $repo -Parent) 'vn-gdk-2610-target' }
     $env:CARGO_TARGET_DIR = [IO.Path]::GetFullPath($TargetDir)
     Write-Host "GDK edition: $Edition ($editionDir)"
@@ -41,23 +41,23 @@ try {
     # SDK headers are included explicitly by the native adapter. Do not add
     # console include/lib/bin directories globally to a Windows PC build.
     if ($Action -in @('Test', 'All')) {
-        $cargoArgs = @('test', '-p', 'victory-hle', '--locked', '--features', 'gdk-validation', '--lib')
+        $cargoArgs = @('test', '-p', 'darner-hle', '--locked', '--features', 'gdk-validation', '--lib')
         if ($TestFilter) { $cargoArgs += $TestFilter }
         & cargo @cargoArgs
         if ($LASTEXITCODE) { throw "GDK/HLE tests failed ($LASTEXITCODE)" }
     }
     if ($Action -in @('Check', 'All')) {
         if ($Action -eq 'All') {
-            & cargo test --locked -p victory-gpu -p victory-shader -p victory-loader --lib
+            & cargo test --locked -p darner-gpu -p darner-shader -p darner-loader --lib
             if ($LASTEXITCODE) { throw "GPU/shader/loader tests failed ($LASTEXITCODE)" }
-            & cargo test --locked -p victory --features gdk-validation
+            & cargo test --locked -p darner --features gdk-validation
             if ($LASTEXITCODE) { throw "CLI tests failed ($LASTEXITCODE)" }
         }
-        & cargo check --locked -p victory --features gdk-validation,diagnostics
+        & cargo check --locked -p darner --features gdk-validation,diagnostics
         if ($LASTEXITCODE) { throw "Diagnostics check failed ($LASTEXITCODE)" }
     }
     if ($Action -in @('Build', 'All')) {
-        & cargo build --release -p victory --locked --features gdk-validation
+        & cargo build --release -p darner --locked --features gdk-validation
         if ($LASTEXITCODE) { throw "Release build failed ($LASTEXITCODE)" }
     }
 } finally {

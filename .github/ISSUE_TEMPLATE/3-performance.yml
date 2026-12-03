@@ -6,6 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **Do not post game files, copyrighted footage, or links to either.** No attached game data, no gameplay or cutscene videos, no download links. Such posts are removed.
+        
         For low frame rates, stutters and long loads. Press F3 in the game for the frame rate panel.
         Search the [open issues](../issues) first; if yours is there, add your logs to it instead.
   - type: textarea
@@ -34,7 +36,7 @@ body:
     attributes:
       label: RedWine release or commit
       description: F3 shows it on the panel (BUILD ...).
-      placeholder: v0.1.0
+      placeholder: v0.2.0
     validations:
       required: true
   - type: textarea
@@ -47,8 +49,10 @@ body:
     attributes:
       label: Logs
       description: |
-        Easiest: close the game, double-click `Report-Logs.cmd` (beside `victory.exe`), and drag the zip it puts on your Desktop into this box. It takes your Windows user name and PC name out of the logs first.
-        By hand instead: in File Explorer, paste `%LOCALAPPDATA%\victory\logs` and attach the newest `victory-nvidia-play-...log`, plus `%LOCALAPPDATA%\victory\data\7952987A\crashes.log` and the newest `.crash.log` in `%LOCALAPPDATA%\victory\data\7952987A\temp` if there are any.
+        Easiest: close the game, double-click `Report-Logs.cmd` (beside `darner.exe`), and drag the zip it puts on your Desktop into this box. It takes your Windows user name and PC name out of the logs first.
+        By hand instead: drag both files into this box so they are attached. Please do not paste the text of a log: long pasted logs make the page slow to load for everyone. Paste `%LOCALAPPDATA%` into the address bar of File Explorer to get there.
+        1. The play log, in `%LOCALAPPDATA%\darner\logs\`: the newest `darner-play-<date>-<time>-<number>.log`. The window shows its path at the start, on the line `Log: ...`.
+        2. The crash log: `%LOCALAPPDATA%\Darner\data\<title id>\crashes.log`, and the newest `darner-<date>-<time>-<number>.crash.log` in `%LOCALAPPDATA%\Darner\data\<title id>\temp\` if there is one from that run.
     validations:
       required: true
   - type: dropdown

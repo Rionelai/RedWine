@@ -14,76 +14,78 @@ as the game loads them.
 
 ## Built from many projects
 
-This is not one fork. It combines the work of the community projects below,
-with their attributions kept, plus our own changes on top. The 399 people who
-wrote its code are listed in [AUTHORS.md](AUTHORS.md).
+This is not one fork. Since v0.2.0 it is built on **Darner**, the continuation
+of VIctory-NVIDIA by its author, which merges the work of many forks; our own
+changes are carried on top. The people who wrote its code are listed in
+[CREDITS.md](CREDITS.md) (Darner's list) and [AUTHORS.md](AUTHORS.md).
 
 | Project | What came from it |
 | --- | --- |
-| [VIctory](https://github.com/Marvisak/VIctory) (Marvisak and contributors) | The loader, runtime services, Direct3D 12 back end and shader recompiler |
-| VIctory-NVIDIA (trustno1-coder and contributors) | The NVIDIA base: DLSS, frame generation, the F1 menu, and its last code from 2026-11-30 as this project's base |
-| [foxhound](https://github.com/readmet3xt-lab/foxhound) (readmet3xt-lab) | VIctory-NVIDIA's own base; half-streamed texture fix, write-watch overlap |
+| [Darner](https://codefloe.com/TrustNo1/Darner) (trustno1-coder and contributors) | The base since v0.2.0 (2026-12-02, de8d4200): everything not listed below, including preload, ray tracing, presets, HDR, PlayStation and keyboard prompts, the F2 advisor and the 8 GB card tuning. Its full README is in [docs/README-darner.md](docs/README-darner.md) |
+| [VIctory](https://github.com/Marvisak/VIctory) (Marvisak and contributors) | The loader, runtime services, Direct3D 12 back end and shader recompiler (through Darner) |
+| VIctory-NVIDIA (trustno1-coder and contributors) | Darner's earlier name; RedWine v0.1.0's base |
+| [foxhound](https://github.com/readmet3xt-lab/foxhound) (readmet3xt-lab) | Half-streamed texture fix, write-watch overlap |
 | victory-fork (fxceless), [cool_fox](https://github.com/codec-d/cool_fox) (codec-d), DexNom, VIctory-7900XTX (avatarmanz), VIctory-Belobug-AMD | Through VIctory-NVIDIA and foxhound |
-| [cold-project-vi](https://github.com/edupode/cold-project-vi) (edupode) | VRAM reserve, texture size cap, game graphics-detail patches, helper threads by cores |
+| [cold-project-vi](https://github.com/edupode/cold-project-vi) (edupode) | VRAM reserve, game graphics-detail patches, helper threads by cores |
 | [VIctory-Hydra](https://github.com/ToLIManl/VIctory-Hydra) (ToLIManl) | Tree and volumetric quality patches, title submit merge, small-view ambient skip, AES-NI texture checks, the face fix |
 | [VIctory-Neo](https://github.com/KyleS98/VIctory-Neo) (Kyle Soderlund), via [Project-VIsion](https://github.com/Tejvardhan-717/Project-VIsion) | The dust light cap |
 | [ReVIctory](https://github.com/ReTerryDavis/ReVIctory) | The submit merge Hydra built on |
 | [mandy](https://github.com/ProjectLeonida/mandy) (ProjectLeonida) | BCPack scheduler and fixes (via VIctory-NVIDIA) |
 
-Each change names its source in the code and in [CREDITS-PORTS.txt](CREDITS-PORTS.txt);
-this repository starts from a single snapshot, so the per-change history lives in those projects;
-the earlier README of the base is kept in [docs/README-upstream.md](docs/README-upstream.md).
+Each of our changes names its source in the code and in [CREDITS-PORTS.txt](CREDITS-PORTS.txt).
 
-## What this version adds
+## What RedWine adds to Darner
 
-- **Game graphics patches**, byte-checked against the 1.0.2.1 executable, each in F1:
+All off by default unless said; each is in the F1 menu.
+
+- **Game graphics patches**, byte-checked against the 1.0.2.1 executable:
   detail distance, small-object cull, shadow size, volumetrics, vehicle LOD,
   and tree and fog/light-shaft quality tiers that can go above the console's.
 - **Faces on, heat haze off**: the face-relocation pass runs, the heat haze
   (which smears) stays out.
-- **Half-streamed textures shown blurry, not black.**
-- **Raw mouse input** for the camera, with separate vertical sensitivity and invert.
-- **VRAM reserve and texture size cap** for 8 GB cards.
-- **Dust light cap** against white specks indoors.
+- **Half-streamed textures shown blurry, not black** (`DARNER_PARTLY_CLAMP`).
+- **Raw mouse input** for the camera, with separate vertical sensitivity and
+  invert (`InvertY`, `SensitivityY`, `RawInput` in `bindings.ini`).
+- **VRAM reserve** for 8 GB cards (`DARNER_VRAM_RESERVE`). For smaller
+  textures use Darner's own TEXTURE QUALITY.
+- **Dust light cap** against white specks indoors (`DARNER_AMBIENT_ALPHA`).
 - **Logs that say why**: blocking fence waits by where they came from, and
   why draws went without a pipeline.
 - **Preload fix**: a closed preload window no longer marks pipelines as bad.
+- **Report-Logs.cmd**: logs, settings and PC specs in one zip, names taken out.
 
 ## Running it
 
-1. Put `victory.exe` from a release in the game's folder, beside
+1. Put `darner.exe` from a release in the game's folder, beside
    `game_scarlett_master.exe`.
-2. Run `victory.exe` (or `victory.exe play`).
-3. **The first start is long: about 30 minutes before the game opens** (measured
-   on an i7-12700F). It translates every shader and builds the pipelines the
-   game needs while loading, in a console window, using most of the CPU and up
-   to about 10 GB of memory. It is working, not frozen. What is done is kept:
-   closed early, the next start carries on. Later starts take seconds.
-4. In the game: **F1** settings, **F3** stats panel, **F2** what limits the frame rate.
+2. Double-click `darner.exe`.
+3. The first start offers to fetch NVIDIA's DLSS files (and AMD's FSR 3
+   files on cards without DLSS frame generation) from their makers' own GitHub.
+   They are theirs, under their licences, and not part of this project.
+4. **Shaders**: the very first run builds shaders while you play (the game has
+   not recorded its list yet), so expect stutters. After that, press
+   F1, TOOLS, PRELOAD SHADERS once (about 30 minutes on an i7-12700F) and
+   later starts are smooth.
+5. In the game: **F1** settings, **F3** stats panel, **F2** what limits the frame rate.
+
+Settings, saves, caches and logs are in `%LOCALAPPDATA%\darner`.
 
 ## Reporting a problem or sharing results
 
-Close the game and double-click **`Report-Logs.cmd`** (beside `victory.exe`). It
+Close the game and double-click **`Report-Logs.cmd`** (beside `darner.exe`). It
 puts the newest logs, your F1 settings and your PC's specs (Windows, CPU, RAM
 and GPU models) in a zip on your Desktop, with your
 Windows user name and PC name taken out, and opens the
 [new issue](https://github.com/Rionelai/RedWine/issues/new/choose) page: pick the
 kind of report and drag the zip in. Nothing is uploaded unless you attach it.
-Logs from good runs on other PCs help as much as crash reports.
+Please report RedWine problems here, not to Darner.
 
 ## Tested on
 
-| PC | Settings | Result |
-| --- | --- | --- |
-| RTX 3070 8 GB, i7-12700F, 32 GB RAM, Windows 11 | Series S, 540p with DLSS Performance, FSR 3 frame generation 2x, tree and fog quality high | About 13-23 fps rendered (twice that shown with frame generation); 43 minutes without a crash |
-
-The rest of the frame-rate work is shared with every VIctory-based project: on
-most PCs the submitting thread's CPU work, on 8 GB cards also video memory.
-Logs and measurements from other PCs are welcome.
-
-DLSS and frame generation need NVIDIA's own files, which `victory.exe`
-offers to download from NVIDIA's GitHub at the first start. They are NVIDIA's,
-under NVIDIA's licences, and not part of this project.
+| PC | Version | Settings | Result |
+| --- | --- | --- | --- |
+| RTX 3070 8 GB, i7-12700F, 32 GB RAM, Windows 11 | v0.1.0 | Series S, 540p with DLSS Performance, FSR 3 frame generation 2x | About 13-23 fps rendered; 43 minutes without a crash |
+| same | Darner de8d4200 | Series S, 360p with DLSS Ultra Performance, FSR 3 frame generation 2x | About 25 fps rendered in quiet areas (close to 60 shown); 11 fps with ray tracing on |
 
 ## Building from source
 
@@ -91,9 +93,9 @@ Windows 11, Rust (rustup installs the pinned toolchain), Visual Studio C++
 build tools and the Windows SDK:
 
 ```powershell
-cargo build --release --locked -p victory
+cargo build --release --locked -p darner
 ```
 
 ## License
 
-GPL-3.0-or-later, as VIctory and every project above. See [LICENSE](LICENSE).
+GPL-3.0-or-later, as VIctory, Darner and every project above. See [LICENSE](LICENSE).

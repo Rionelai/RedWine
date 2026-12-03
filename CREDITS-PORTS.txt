@@ -29,22 +29,22 @@ fox-ports (2026-11-30/12-01), all GPL-3.0-or-later:
 - Biskwit (VIctory-reloaded d5bd9d82, 821867c4) and yeedgrthfgv, as ported to
   trustno1-coder/VIctory-NVIDIA ebcb7ce6, e4a9e1c6, 290ce3d3, b3b35639,
   608332a3, 680586d2, 5b091e7c: submission prepared while the previous one is
-  sent (VICTORY_SUBMIT_SPLIT) and card-step slots written by the sender
-  (VICTORY_OFF_LINE). Cherry-picked; two conflicts fitted to this tree.
+  sent (DARNER_SUBMIT_SPLIT) and card-step slots written by the sender
+  (DARNER_OFF_LINE). Cherry-picked; two conflicts fitted to this tree.
   Reference fitting: readmet3xt-lab/foxhound 662ed959, 1af17abf.
 - Grein (readmet3xt-lab/foxhound e659ba8c): refresh helper count worked out
   once. Always on; same count as before (our cold 0.3.37 default kept).
 - Grein (readmet3xt-lab/foxhound dd8c48ab, from trustno1-coder/VIctory-NVIDIA
   a6567e07): a submission guards the view memory it refreshes in one go
-  (VICTORY_GUARD_BATCH). OFF by default here (upstream default ON).
+  (DARNER_GUARD_BATCH). OFF by default here (upstream default ON).
 - Ethan Anderson (trustno1-coder/VIctory-NVIDIA 330d1c27): batched multi-span
-  card rehash/compare passes and bitset piece joins (VICTORY_CARD_BATCH).
+  card rehash/compare passes and bitset piece joins (DARNER_CARD_BATCH).
   OFF by default here (upstream ON); the bitset join is used only when ON.
 - readmet3xt-lab (foxhound 03ab7396): NVIDIA host forms for v_max/v_min/
-  v_med3 and the legacy product (VICTORY_HOST_FLOAT). Default none here
+  v_med3 and the legacy product (DARNER_HOST_FLOAT). Default none here
   (foxhound default all); 23 = all forms. Part of the shader cache key.
 - Stas Darevskiy (trustno1-coder/VIctory-NVIDIA 8ab3c034, PR #3818): copies
-  remember more ranges taken whole (VICTORY_RANGE_MEMO). Re-written for this
+  remember more ranges taken whole (DARNER_RANGE_MEMO). Re-written for this
   tree's locked page notes; OFF by default here (upstream ON).
 
 Shader coverage review and ports, 2026-12-01 (all source GPL-3.0-or-later):
@@ -52,39 +52,39 @@ Shader coverage review and ports, 2026-12-01 (all source GPL-3.0-or-later):
   ef15cada: raw FSSM native programs in XDAT kind 0x0c, with synthetic tests.
 - Michael Strassburger, upstream 920e4eef: bindless buffer/structure guest
   addresses reconstructed from per-heap host metadata. Opt-in here with
-  VICTORY_DESCRIPTOR_ADDRESS; previous default shader behavior preserved.
+  DARNER_DESCRIPTOR_ADDRESS; previous default shader behavior preserved.
 - aventureroestelar-source and upstream VIctory contributors, 8f0a0c24:
   wave64 programs folded into two guest lanes per host lane; VGPR bases,
   scalar mask handling and synthetic GPU reference tests. OFF by default
-  here, VICTORY_WAVE_FOLDED=1; later changes below included separately.
+  here, DARNER_WAVE_FOLDED=1; later changes below included separately.
 - Peter Grossmann, b8f365ad, plus SergDi's synthetic regression cases in
   f1e2a0cd: preserve folded lane-mask joins over loop back edges. Tests
   adapted to this tree's module census. Folded scope also restores on unwind.
 - mikey, upstream 8fdfef0e: link oversized mesh output signatures with the
   paired pixel shader, preserve resource bindings, and cache each consumer
-  separately. OFF by default, VICTORY_MESH_LINK=1. Added local synthetic
+  separately. OFF by default, DARNER_MESH_LINK=1. Added local synthetic
   signature/budget tests and cache consumer-identity checks.
 - Local work: native wave32 numeric-mask retry uses only the required
   wave-wide scalar branches, with full-wave guards and hardware regression
-  tests; grouped with VICTORY_DESCRIPTOR_ADDRESS. Legacy geometry stages
+  tests; grouped with DARNER_DESCRIPTOR_ADDRESS. Legacy geometry stages
   remain explicitly unsupported pending a paired-stage graphics path.
 - xcl-dev/xcl b2b1f109 (GPL-2.0-only) was read as a technical reference for
   coverage claims, geometry architecture and split-wave limitations. No
   XCL implementation was copied into this GPL-3 tree.
 - Kyle Soderlund and VIctory-Neo contributors, as shipped in Project-VIsion
   a0a808fd (engine source GPL-3.0-or-later): the transparent/particle light
-  bound VICTORY_AMBIENT_ALPHA (Role::Alpha, CS_SpatialFilterAlpha). OFF by
+  bound DARNER_AMBIENT_ALPHA (Role::Alpha, CS_SpatialFilterAlpha). OFF by
   default here; F1 DUST LIGHT CAP. No VIsion launcher code used.
 - foxhound (readmet3xt-lab/foxhound 8c21d069, GPL-3.0; snapshot 4114bdc):
   half-streamed textures shown from their first whole level
-  (VICTORY_PARTLY_CLAMP). Fitted by hand; OFF by default here, F1
+  (DARNER_PARTLY_CLAMP). Fitted by hand; OFF by default here, F1
   HALF-STREAMED TEXTURES: BLUR NOT BLACK. F1 NEW EFFECT WAIT PER FRAME offers
   foxhound b36cd3e2's 100 ms pipeline wait for the existing
-  VICTORY_PIPELINE_WAIT_MS (stock 500 ms kept).
+  DARNER_PIPELINE_WAIT_MS (stock 500 ms kept).
 - VIctory-Hydra (ToLIManl/VIctory-Hydra 806f259e, GPL-3.0-or-later), from its
   benchmark waves 5/6: the title submit-merge game patch (after
-  ReTerryDavis/ReVIctory 925ac0a3) as VICTORY_TITLE_SUBMIT_MERGE, the ambient
-  stand-in left out on small secondary views (VICTORY_AMBIENT_CLEAN, Hydra's
-  VICTORY_EXP_AMBIENT_CLEAN), AES-NI texture digests (VICTORY_DIGEST_AES,
-  Hydra's VICTORY_EXP_DIGEST_AES). All OFF by default here, each an F1 item.
-- VIctory-Hydra 3425e05c (GPL-3.0): VICTORY_TREE_QUALITY / VICTORY_VOLUMETRIC_QUALITY game patches (engine.rs, sites and replace_ecx_imm); PLAY_FACES_FIX as F1 FACES ON, HAZE OUT.
+  ReTerryDavis/ReVIctory 925ac0a3) as DARNER_TITLE_SUBMIT_MERGE, the ambient
+  stand-in left out on small secondary views (DARNER_AMBIENT_CLEAN, Hydra's
+  DARNER_EXP_AMBIENT_CLEAN), AES-NI texture digests (DARNER_DIGEST_AES,
+  Hydra's DARNER_EXP_DIGEST_AES). All OFF by default here, each an F1 item.
+- VIctory-Hydra 3425e05c (GPL-3.0): DARNER_TREE_QUALITY / DARNER_VOLUMETRIC_QUALITY game patches (engine.rs, sites and replace_ecx_imm); PLAY_FACES_FIX as F1 FACES ON, HAZE OUT.

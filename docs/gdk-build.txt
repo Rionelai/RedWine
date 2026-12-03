@@ -5,9 +5,9 @@ Build from this source tree, in PowerShell:
   .\scripts\build-gdk.ps1
 
 This discovers the GDK registration, selects edition 261000, initializes the
-installed x64 MSVC environment, tests victory-hle/GPU/shader/loader/CLI, checks the diagnostics build,
-then builds victory.exe with the gdk-validation Cargo feature. The default output
-is ..\vn-gdk-2610-target\release\victory.exe. -TargetDir overrides it. The script
+installed x64 MSVC environment, tests darner-hle/GPU/shader/loader/CLI, checks the diagnostics build,
+then builds darner.exe with the gdk-validation Cargo feature. The default output
+is ..\vn-gdk-2610-target\release\darner.exe. -TargetDir overrides it. The script
 restores its process environment on return. It does not install or run anything
 from the SDK, change system settings, download files, or execute a title.
 
@@ -16,8 +16,8 @@ Other options: -Action Test|Check|Build|All (default All), -GdkRoot <install roo
 test/compiler stops the script. The SDK's own grdk.h must match the chosen edition.
 For other editions, successful tests establish only the covered shared ABI.
 
-In an existing x64 MSVC prompt you can instead set VICTORY_GDK_EDITION_DIR to
-the edition directory and run cargo build --release -p victory --locked
+In an existing x64 MSVC prompt you can instead set DARNER_GDK_EDITION_DIR to
+the edition directory and run cargo build --release -p darner --locked
 --features gdk-validation. GameDKCoreLatest is the fallback edition directory.
 The C++ adapter includes windows/include explicitly and uses the Windows MSVC
 target. It does not add xbox include, library, or compiler directories to PATH.
@@ -48,7 +48,7 @@ It does not call Microsoft's runtime, sign in, access saves or contact services.
 
 The GDK-built executable checks the covered ABI before title loading, and has a
 standalone check that does not load a title or initialize D3D12:
-  victory.exe gdk-check
+  darner.exe gdk-check
 An ordinary Cargo build without this feature does not need an installed GDK.
 It retains the corrected Version alignment. No shader translator/cache-key,
 game-patch, graphics, frame-generation or saved-setting defaults are changed.
