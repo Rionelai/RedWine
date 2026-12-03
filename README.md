@@ -43,7 +43,7 @@ All off by default unless said; each is in the F1 menu.
   and tree and fog/light-shaft quality tiers that can go above the console's.
 - **Game speed at low frame rates**: below 15 fps the game's clock slows down
   (at 12 fps, 80 % speed); patched, it keeps real time down to 4 fps
-  (`DARNER_MAX_STEP_MS=250`, idea from foxhound).
+  (`DARNER_MAX_STEP_MS=250`; idea from foxhound, frame-timer site after mandy).
 - **Faces on, heat haze off**: the face-relocation pass runs, the heat haze
   (which smears) stays out.
 - **Half-streamed textures shown blurry, not black** (`DARNER_PARTLY_CLAMP`).

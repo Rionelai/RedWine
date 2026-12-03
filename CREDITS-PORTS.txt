@@ -89,3 +89,4 @@ Shader coverage review and ports, 2026-12-01 (all source GPL-3.0-or-later):
   Hydra's DARNER_EXP_DIGEST_AES). All OFF by default here, each an F1 item.
 - VIctory-Hydra 3425e05c (GPL-3.0): DARNER_TREE_QUALITY / DARNER_VOLUMETRIC_QUALITY game patches (engine.rs, sites and replace_ecx_imm); PLAY_FACES_FIX as F1 FACES ON, HAZE OUT.
 - foxhound 18336b12 (readmet3xt-lab, after Kajcsi's VIctory-NVIDIA PR #319, GPL-3.0): the idea of a longer simulation step below 15 fps; here as DARNER_MAX_STEP_MS=250, a byte-checked GAME PATCH of the step function's 1/15 s load (engine.rs, sites found for 1.0.2.1), OFF by default, F1 item.
+- ProjectLeonida/mandy d3d12/crates/leonida-loader/src/hooks.rs (after kylepelham/El1xr 9372c47f, GPL-3.0): the second 1/15 s load, in the frame's timer at +0x2226833; added to DARNER_MAX_STEP_MS as MAX_STEP_TIMER_LOAD (engine.rs), byte-checked against 1.0.2.1, written by hand.

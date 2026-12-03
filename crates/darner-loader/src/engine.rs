@@ -442,8 +442,12 @@ pub fn replace_ecx_imm(site: &Site, tier: u32) -> Vec<u8> {
 /// read-only constants (`+0x6159ca4`), so the game keeps full speed down to
 /// 4 fps; only the instruction's 4-byte address changes. Frames longer than
 /// that, such as loading hitches, still slow it down rather than jump ahead.
-/// Idea from foxhound 18336b12 (readmet3xt-lab, after Kajcsi's VIctory-NVIDIA
-/// PR #319; GPL-3.0); the site found here.
+/// The frame's timer (+0x22264d0) steps one timer itself, without the step
+/// function, with the same 1/15 s cap ([`MAX_STEP_TIMER_LOAD`]): both loads
+/// are moved together. Idea from foxhound 18336b12 (readmet3xt-lab, after
+/// Kajcsi's VIctory-NVIDIA PR #319; GPL-3.0); the second load after
+/// ProjectLeonida/mandy hooks.rs (after kylepelham/El1xr 9372c47f, GPL-3.0);
+/// both sites checked here against 1.0.2.1.
 pub fn asked_max_step() -> bool {
     match std::env::var("DARNER_MAX_STEP_MS").as_deref().map(str::trim) {
         Ok("250") => true,
@@ -462,6 +466,15 @@ pub const MAX_STEP_LOAD: Site = Site {
     bytes: &[0xc5, 0xfa, 0x10, 0x1d, 0x73, 0x3e, 0xf3, 0x03], // vmovss xmm3, [rip+0x3f33e73]
 };
 
+/// `vmovss xmm0, [+0x6159ec0]` (1/15) in the frame's timer `+0x22264d0`, on its
+/// path that steps the timer at `+0xa958358` without calling the step function:
+/// the `vminss xmm2, xmm0, xmm7` after it caps that timer's step.
+pub const MAX_STEP_TIMER_LOAD: Site = Site {
+    at: 0x2226833,
+    what: "frame timer step cap",
+    bytes: &[0xc5, 0xfa, 0x10, 0x05, 0x85, 0x36, 0xf3, 0x03], // vmovss xmm0, [rip+0x3f33685]
+};
+
 /// The read-only 0.25 the cap's load is pointed at: compared, never written.
 pub const MAX_STEP_QUARTER: Site = Site {
     at: 0x6159ca4,
@@ -469,11 +482,12 @@ pub const MAX_STEP_QUARTER: Site = Site {
     bytes: &[0x00, 0x00, 0x80, 0x3e],
 };
 
-/// [`MAX_STEP_LOAD`] with its address moved to [`MAX_STEP_QUARTER`].
-pub fn max_step_code() -> Vec<u8> {
-    let next = MAX_STEP_LOAD.at + MAX_STEP_LOAD.bytes.len();
+/// A cap load (`site`, [`MAX_STEP_LOAD`] or [`MAX_STEP_TIMER_LOAD`]) with its
+/// address moved to [`MAX_STEP_QUARTER`].
+pub fn max_step_code(site: &Site) -> Vec<u8> {
+    let next = site.at + site.bytes.len();
     let rel = i32::try_from(MAX_STEP_QUARTER.at as i64 - next as i64).expect("within 2 GiB");
-    let mut code = MAX_STEP_LOAD.bytes[..4].to_vec();
+    let mut code = site.bytes[..4].to_vec();
     code.extend_from_slice(&rel.to_le_bytes());
     code
 }
@@ -575,13 +589,17 @@ pub unsafe fn apply_asked(base: usize, size: usize) {
     if asked_max_step() {
         // SAFETY: the caller's promise.
         let done = match unsafe { crate::patch::matches(base, size, &MAX_STEP_QUARTER) } {
-            Patched::Done => unsafe { crate::patch::apply_set(base, size, &[Change { site: &MAX_STEP_LOAD, code: max_step_code() }]) },
+            Patched::Done => {
+                let changes = [&MAX_STEP_LOAD, &MAX_STEP_TIMER_LOAD].map(|site| Change { site, code: max_step_code(site) });
+                // SAFETY: the caller's promise.
+                unsafe { crate::patch::apply_set(base, size, &changes) }
+            }
             other => other,
         };
         record_status("DARNER_ENGINE_STATUS_MAX_STEP", done);
-        let offset = format!("{:#x}", MAX_STEP_LOAD.at);
+        let offset = format!("{:#x}+{:#x}", MAX_STEP_LOAD.at, MAX_STEP_TIMER_LOAD.at);
         match done {
-            Patched::Done => tracing::info!(site = %offset, "engine: simulation step cap 250 ms (full game speed down to 4 fps)"),
+            Patched::Done => tracing::info!(site = %offset, "engine: simulation and frame timer step caps 250 ms (full game speed down to 4 fps)"),
             Patched::Differs | Patched::Withheld => tracing::warn!(site = %offset, "engine: simulation step cap not patched (bytes differ; another build?)"),
             Patched::Failed(why) => tracing::warn!(site = %offset, why, "engine: simulation step cap not patched"),
         }
@@ -612,15 +630,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_step_cap_points_at_the_quarter() {
-        let code = max_step_code();
-        assert_eq!(code.len(), MAX_STEP_LOAD.bytes.len());
-        assert_eq!(&code[..4], &MAX_STEP_LOAD.bytes[..4], "the same vmovss xmm3");
-        let rel = i32::from_le_bytes(code[4..8].try_into().unwrap()) as i64;
-        let next = (MAX_STEP_LOAD.at + 8) as i64;
-        assert_eq!((next + rel) as usize, MAX_STEP_QUARTER.at);
-        let stock = i32::from_le_bytes(MAX_STEP_LOAD.bytes[4..8].try_into().unwrap()) as i64;
-        assert_eq!(next + stock, 0x6159ec0, "the stock load reads the 1/15");
+    fn the_step_caps_point_at_the_quarter() {
+        for site in [&MAX_STEP_LOAD, &MAX_STEP_TIMER_LOAD] {
+            let code = max_step_code(site);
+            assert_eq!(code.len(), site.bytes.len());
+            assert_eq!(&code[..4], &site.bytes[..4], "the same vmovss, same register");
+            let rel = i32::from_le_bytes(code[4..8].try_into().unwrap()) as i64;
+            let next = (site.at + 8) as i64;
+            assert_eq!((next + rel) as usize, MAX_STEP_QUARTER.at);
+            let stock = i32::from_le_bytes(site.bytes[4..8].try_into().unwrap()) as i64;
+            assert_eq!(next + stock, 0x6159ec0, "the stock load reads the 1/15");
+        }
         assert_eq!(f32::from_le_bytes(MAX_STEP_QUARTER.bytes.try_into().unwrap()), 0.25);
     }
 
@@ -785,7 +805,7 @@ mod tests {
             panic!("RVA {rva:#x} not found in PE sections");
         };
 
-        for site in [&SHADOW_RES, &VOLUMETRIC_RES, &LOD_SCALE, &SMALL_CULL, &VEHICLE_LOD_BIAS, &MAX_STEP_LOAD, &MAX_STEP_QUARTER] {
+        for site in [&SHADOW_RES, &VOLUMETRIC_RES, &LOD_SCALE, &SMALL_CULL, &VEHICLE_LOD_BIAS, &MAX_STEP_LOAD, &MAX_STEP_TIMER_LOAD, &MAX_STEP_QUARTER] {
             let off = rva_to_off(site.at);
             assert_eq!(
                 &pe[off..off + site.bytes.len()],
