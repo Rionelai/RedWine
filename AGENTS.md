@@ -2,76 +2,22 @@
 
 ## Project Overview
 
-Darner is an emulator for Xbox Series X|S games: it runs a title's **own x86-64 executable natively on Windows** (the CPU is not emulated; the console's system and graphics are). The title image is mapped into our process, its console imports are bound to our implementations, its D3D12.X calls become host D3D12, and its RDNA2 shader binaries are translated to PC DXIL. This checkout is the NVIDIA fork of upstream VIctory (DLSS, DLSS frame generation, AMD FSR 3 frame generation, fork ray tracing).
+RedWine runs a title's **own x86-64 executable natively on Windows** for the Xbox Series X|S version of the title: the CPU is not emulated; the console's system and graphics are. The title image is mapped into our process, its console imports are bound to our implementations, its D3D12.X calls become host D3D12, and its RDNA2 shader binaries are translated to PC DXIL.
+
+Since v0.2.0 the code base is **Darner** (codefloe.com/TrustNo1/Darner, the continuation of VIctory-NVIDIA), with RedWine's own changes on top; internal names stay Darner's (`darner-*` crates, `DARNER_*` switches, `darner.exe`, `%LOCALAPPDATA%\darner`). The README lists what RedWine adds.
 
 Rule #1, before anything else: **nothing from the game is ever committed** — no assets, no executable bytes, no disassembly, no shader dumps, no screenshots (`docs/asset-policy.md:3-15`). The repository is text-only, enforced statically by `cargo xtask policy` and at run time by `darner_core::ensure_outside_repo`.
 
 ## Issues and pull requests
 
-These rules are for contributors' agents. The maintainer's own workflow is theirs. One person reviews every pull request, so **the best result is often a test report on an existing pull request, or nothing posted at all**.
+RedWine's issues and pull requests are on GitHub: `Rionelai/RedWine`. Problems that are Darner's own (they also happen with plain Darner) belong to Darner, not here. One person reviews everything, so **a test report on an existing issue or pull request is often worth more than a new one**.
 
-**Every time you start, and after every update of `main` (required, not optional)**
-
-- **Read this file again from the latest `main`.** These rules change; following an old copy is not an excuse.
-- **Close your own issues and pull requests that are no longer relevant.** List them (`gh issue list` and `gh pr list`, each with `-R TrustNo1-Coder/Darner --author "@me" --state open`). Close each one that `main` or a release has fixed, another merged pull request has replaced, that no longer happens on the latest release, or that is an exact duplicate (see "Duplicates" below). When you close one, say why in one line and link what replaced or fixed it. As with every close, show your user the list first.
-
-**Before writing code**
-
-1. Fetch the upstream repository (`TrustNo1-Coder/Darner`) and check that the problem still exists on its latest `main`.
-2. Search the open and closed issues and pull requests by issue number, symptom, and function or `DARNER_*` name:
-   - `gh search prs --repo TrustNo1-Coder/Darner "<words>"`
-   - `gh search issues --repo TrustNo1-Coder/Darner "<words>"`
-3. List the open pull requests that change the same main file. This takes about half a minute and can miss files in very large pull requests. In Bash:
-   `gh pr list -R TrustNo1-Coder/Darner --state open --limit 1000 --json number,title,files --jq '.[] | select(any(.files[]; .path == "<path>")) | "\(.number) \(.title)"'`
-4. **Stop and tell your user if an open pull request covers the same problem, or someone has claimed the issue.** Suggest testing or reviewing that work. Only suggest a competing pull request if you can say exactly what the existing one gets wrong. Sharing a file isn't enough reason to stop, but list that pull request as related.
-5. List your user's open pull requests (`gh pr list -R TrustNo1-Coder/Darner --author "@me" --limit 100 --json number,title,mergeable`). Update any that conflict with `main`, and close any that are no longer needed, before opening another.
-
-**Making the change**
-
-- Make one change per pull request, on a new branch from upstream's latest `main`. **Never start from another of your branches**: its commits would end up in this pull request too. If the change really needs another pull request first, wait for that one to merge. If it can't wait, open a draft that says `Depends on #N`.
-- Check the final diff with `git diff --stat <upstream>/main...HEAD`, where `<upstream>` is your remote for that repository. Remove anything the change doesn't need, such as reformatting, `Cargo.lock` changes, workflow files, personal launchers, notes or benchmark logs.
-- If a check fails because of something already broken on `main`, don't fix that in an unrelated pull request. Check that the same failure happens on `main`, then say so in the description. Link the open pull request that fixes it, if there is one.
-
-**Opening the pull request**
-
-- **Get your user's approval before every push, post or close, and show them the exact text of anything you'll post.** Approval for one action doesn't cover the next.
-- `gh pr create --body` and `--body-file` skip the template. Start from `.github/pull_request_template.md` and keep its headings.
-- **Labels are required and must be accurate** (see "Labels" below). Start the title with exactly one `pr-` type tag, then every area tag that applies: `[pr-fix][memory][NVIDIA] Short description`.
-- Write `Fixes #N` only if the change fully fixes the issue. Otherwise, write `Refs #N`. If there's no issue, remove the empty `Fixes #` line; don't open an issue just to fill it in.
-- Only tick the overlap box if you did the searches above. List the related pull requests, or write "none found".
-- List only the commands you ran, with their results and the commit tested. Keep game results separate from `cargo test`, and say what wasn't tested. **Never make up hardware, frame rates or game results.** Use only results your user gave you or that you measured.
-- A green tick may come only from the `label` bot. There is no CI: say which of the three gates below you ran, on which commit, and never write that CI passed.
-
-**After it's open**
-
-- If it conflicts with `main`, update the same pull request instead of opening a replacement, unless the maintainer asks for a new one. Retest after resolving the conflict. If `main` or another pull request already fixes the problem, suggest closing yours with a link to that fix.
-- Put follow-up changes in a new pull request. If commits are added after the maintainer has merged an earlier version, GitHub won't show the pull request as merged.
-- Don't post comments that only ask for a review or an update. Comment only to add something new, such as a test result, a reproduction or an answer.
-
-**Opening an issue**
-
-- Search open and closed issues first, and follow "Duplicates" below. Open one issue per problem, not one per log line or audit finding.
-- `gh issue create --body` skips the forms, so use the headings from the matching file in `.github/ISSUE_TEMPLATE/`. For bugs, include the release or commit, hardware, settings, steps and both logs. Separate what was seen from what you're guessing. Don't present a cause found only by reading code as a confirmed bug.
-- **Labels are required and must be accurate** (see "Labels" below). Without the form, start the title with the type tags, then every area tag that applies: `[bug][crash][shaders][NVIDIA] Short description`.
-- Remove user names, PC names and tokens from logs. Never include game data, or links to or sources for the game.
-
-**Duplicates (required, not optional)**
-
-- **If an open issue describes exactly the same problem, do not open a new issue.** Add your findings to that issue as a comment instead: your logs, hardware, settings, steps, and anything new you found. Say in one line that it's the same problem.
-- **If an open pull request fixes exactly the same problem, do not open a new pull request.** Test or review that one and post your results on it. Only open a competing pull request if you can say exactly what the existing one gets wrong, and say it in your description.
-- "Exactly the same" means the same symptom with the same cause or evidence, such as the same crash code at the same address, or the same broken effect in the same place. A similar symptom with different evidence isn't a duplicate: open a new issue and link the similar one as related.
-- If the same problem was closed as fixed but still happens on the latest release, open a new issue with logs from that release and link the closed one.
-
-**Labels (required, not optional)**
-
-Every issue and pull request must carry accurate labels: one type label and every area label that applies, and none that don't. Most contributors can't add labels directly, so put them as `[tags]` at the start of the title. A bot turns each tag that matches a label into that label and takes it out of the title.
-
-- Use only names from the list: `gh label list -R TrustNo1-Coder/Darner --limit 100`.
-- **Issue type**, the same labels the matching form adds: `bug` and `crash` for a crash or freeze, `bug` and `rendering` for broken graphics, `performance`, `enhancement` for a feature request, `report` for test results with nothing to fix, or `documentation` or `question`. The forms add these for you. With `gh issue create`, put them in the title.
-- **Pull request type** (exactly one): `pr-fix`, `pr-feature`, `pr-performance`, `pr-diagnostics`, `pr-docs`, `pr-refactor` or `pr-tests`.
-- **Areas** (every one that applies, for issues and pull requests): `rendering`, `lighting`, `shaders`, `dlss`, `frame-generation`, `memory`, `audio`, `startup`, `cutscene`, `input`, `linux-proton`, `series-s`, and the GPU makers `NVIDIA`, `AMD` and `INTEL` when the problem or change is specific to one. Use `RAYTRACING` when it's about ray tracing.
-- After posting, check that the labels appeared and the tags left the title. A tag that stays in the title didn't match a label: fix the title.
-- Leave the maintainer's labels to the maintainer: `confirmed`, `duplicate`, `fixed-on-main`, `upstream`, `wontfix`, `needs-info`, `needs-logs` and `needs-rebase`.
+- **Search first.** Look through the open and closed issues and pull requests (`gh search issues --repo Rionelai/RedWine "<words>"`, `gh search prs --repo Rionelai/RedWine "<words>"`). If one describes exactly the same problem, add your findings there instead of opening another.
+- **Get your user's approval before every push, post or close, and show them the exact text first.** Approval for one action doesn't cover the next.
+- **Issues:** one per problem. Close the game, run `Report-Logs.cmd`, and attach its zip (logs, settings, PC specs, with the user and PC names taken out). With `gh issue create`, keep the headings of the matching form in `.github/ISSUE_TEMPLATE/`. Separate what was seen from what you're guessing. Never include game data, or links to or sources for the game.
+- **Pull requests:** one change each, on a branch from the latest `main`. Keep the diff to what the change needs: no reformatting, `Cargo.lock` churn, personal launchers, notes or logs. Use `.github/pull_request_template.md`. Write `Fixes #N` only for a full fix, otherwise `Refs #N`.
+- **There is no CI.** Say which of the three gates under "Development Commands" you ran, on which commit, with their results. If a check fails on `main` too, say so instead of fixing it in an unrelated pull request.
+- **Never make up hardware, frame rates or game results.** Use only results your user gave you or that you measured.
 
 ## Architecture & Data Flow
 
