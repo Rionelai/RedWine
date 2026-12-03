@@ -433,6 +433,51 @@ pub fn replace_ecx_imm(site: &Site, tier: u32) -> Vec<u8> {
 }
 
 
+/// `DARNER_MAX_STEP_MS=250` (unset: the title's own): the longest step the
+/// simulation's timers take. `+0x2226040` makes each step from the real time
+/// since the last frame, at most 1/15 s (the `vmovss xmm3` below, used by both
+/// of its `vminss`; see `frame_rate.rs`), so below 15 frames a second the game
+/// runs slower than real time (at 12, 80 % of its speed; driving, cutscenes and
+/// timers with it). The load is pointed at a 0.25 the title keeps in its
+/// read-only constants (`+0x6159ca4`), so the game keeps full speed down to
+/// 4 fps; only the instruction's 4-byte address changes. Frames longer than
+/// that, such as loading hitches, still slow it down rather than jump ahead.
+/// Idea from foxhound 18336b12 (readmet3xt-lab, after Kajcsi's VIctory-NVIDIA
+/// PR #319; GPL-3.0); the site found here.
+pub fn asked_max_step() -> bool {
+    match std::env::var("DARNER_MAX_STEP_MS").as_deref().map(str::trim) {
+        Ok("250") => true,
+        Ok("") | Ok("off") | Err(_) => false,
+        Ok(other) => {
+            eprintln!("Darner: DARNER_MAX_STEP_MS={other}: expected 250 or off");
+            false
+        }
+    }
+}
+
+/// `vmovss xmm3, [+0x6159ec0]` (1/15) in the step function `+0x2226040`.
+pub const MAX_STEP_LOAD: Site = Site {
+    at: 0x2226045,
+    what: "simulation step cap",
+    bytes: &[0xc5, 0xfa, 0x10, 0x1d, 0x73, 0x3e, 0xf3, 0x03], // vmovss xmm3, [rip+0x3f33e73]
+};
+
+/// The read-only 0.25 the cap's load is pointed at: compared, never written.
+pub const MAX_STEP_QUARTER: Site = Site {
+    at: 0x6159ca4,
+    what: "0.25 among the title's constants",
+    bytes: &[0x00, 0x00, 0x80, 0x3e],
+};
+
+/// [`MAX_STEP_LOAD`] with its address moved to [`MAX_STEP_QUARTER`].
+pub fn max_step_code() -> Vec<u8> {
+    let next = MAX_STEP_LOAD.at + MAX_STEP_LOAD.bytes.len();
+    let rel = i32::try_from(MAX_STEP_QUARTER.at as i64 - next as i64).expect("within 2 GiB");
+    let mut code = MAX_STEP_LOAD.bytes[..4].to_vec();
+    code.extend_from_slice(&rel.to_le_bytes());
+    code
+}
+
 /// Applies all asked RAGE 9 engine-level settings patches transactionally,
 /// logging each result and publishing `DARNER_ENGINE_STATUS_*` for the F1 UI.
 ///
@@ -527,6 +572,22 @@ pub unsafe fn apply_asked(base: usize, size: usize) {
         println!("engine         {} ({bias:.2}) at title+{offset}: {done:?}", VEHICLE_LOD_BIAS.what);
     }
 
+    if asked_max_step() {
+        // SAFETY: the caller's promise.
+        let done = match unsafe { crate::patch::matches(base, size, &MAX_STEP_QUARTER) } {
+            Patched::Done => unsafe { crate::patch::apply_set(base, size, &[Change { site: &MAX_STEP_LOAD, code: max_step_code() }]) },
+            other => other,
+        };
+        record_status("DARNER_ENGINE_STATUS_MAX_STEP", done);
+        let offset = format!("{:#x}", MAX_STEP_LOAD.at);
+        match done {
+            Patched::Done => tracing::info!(site = %offset, "engine: simulation step cap 250 ms (full game speed down to 4 fps)"),
+            Patched::Differs | Patched::Withheld => tracing::warn!(site = %offset, "engine: simulation step cap not patched (bytes differ; another build?)"),
+            Patched::Failed(why) => tracing::warn!(site = %offset, why, "engine: simulation step cap not patched"),
+        }
+        println!("engine         {} (250 ms) at title+{offset}: {done:?}", MAX_STEP_LOAD.what);
+    }
+
     for (tier, sites, status, name) in [
         (asked_tree_quality(), [&TREE_QUAL_1_CALL, &TREE_QUAL_2_CALL], "DARNER_ENGINE_STATUS_TREE_QUALITY", "tree quality"),
         (asked_volumetric_quality(), [&VOL_RAYMARCH_CALL, &VOL_LIGHT_CALL], "DARNER_ENGINE_STATUS_VOLUMETRIC_QUALITY", "volumetric quality"),
@@ -549,6 +610,19 @@ pub unsafe fn apply_asked(base: usize, size: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_step_cap_points_at_the_quarter() {
+        let code = max_step_code();
+        assert_eq!(code.len(), MAX_STEP_LOAD.bytes.len());
+        assert_eq!(&code[..4], &MAX_STEP_LOAD.bytes[..4], "the same vmovss xmm3");
+        let rel = i32::from_le_bytes(code[4..8].try_into().unwrap()) as i64;
+        let next = (MAX_STEP_LOAD.at + 8) as i64;
+        assert_eq!((next + rel) as usize, MAX_STEP_QUARTER.at);
+        let stock = i32::from_le_bytes(MAX_STEP_LOAD.bytes[4..8].try_into().unwrap()) as i64;
+        assert_eq!(next + stock, 0x6159ec0, "the stock load reads the 1/15");
+        assert_eq!(f32::from_le_bytes(MAX_STEP_QUARTER.bytes.try_into().unwrap()), 0.25);
+    }
 
     #[test]
     fn quality_tiers_and_their_code() {
@@ -711,7 +785,7 @@ mod tests {
             panic!("RVA {rva:#x} not found in PE sections");
         };
 
-        for site in [&SHADOW_RES, &VOLUMETRIC_RES, &LOD_SCALE, &SMALL_CULL, &VEHICLE_LOD_BIAS] {
+        for site in [&SHADOW_RES, &VOLUMETRIC_RES, &LOD_SCALE, &SMALL_CULL, &VEHICLE_LOD_BIAS, &MAX_STEP_LOAD, &MAX_STEP_QUARTER] {
             let off = rva_to_off(site.at);
             assert_eq!(
                 &pe[off..off + site.bytes.len()],

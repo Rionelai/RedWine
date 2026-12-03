@@ -555,6 +555,7 @@ const ITEMS: &[Item] = &[
     Item { var: "DARNER_TITLE_SUBMIT_MERGE", label: "MERGE CACHE-FLUSH SUBMITS (GAME PATCH)", values: &[("", "OFF"), ("1", "ON")], live: false },
     Item { var: "DARNER_AMBIENT_CLEAN", label: "NO LIGHT STAND-IN ON SMALL VIEWS", values: &[("", "OFF"), ("1", "ON")], live: false },
     Item { var: "DARNER_DIGEST_AES", label: "TEXTURE CHECKS BY AES-NI", values: &[("", "OFF"), ("1", "ON")], live: false },
+    Item { var: "DARNER_MAX_STEP_MS", label: "GAME SPEED AT LOW FPS (GAME PATCH)", values: &[("", "STOCK (SLOWS BELOW 15 FPS)"), ("250", "FULL SPEED DOWN TO 4 FPS")], live: false },
     Item { var: "DARNER_TREE_QUALITY", label: "TREE QUALITY (GAME PATCH)", values: &[("", "STOCK"), ("high", "HIGH"), ("ultra", "ULTRA"), ("med", "MED"), ("low", "LOW")], live: false },
     Item { var: "DARNER_VOLUMETRIC_QUALITY", label: "FOG AND LIGHT SHAFTS (GAME PATCH)", values: &[("", "STOCK"), ("high", "HIGH"), ("ultra", "ULTRA"), ("med", "MED"), ("low", "LOW")], live: false },
     Item { var: "DARNER_ASK_FIRST", label: "WRITE WATCH BESIDE PLANNING", values: UNSET_ON, live: false },
@@ -742,6 +743,11 @@ fn about_item(var: &str) -> [&'static str; 3] {
             "TEXTURE CHANGE CHECKS USE THE CPU'S AES-NI UNIT.",
             "FASTER CHECKS ON CPUS THAT HAVE IT.",
             "",
+        ],
+        "DARNER_MAX_STEP_MS" => [
+            "BELOW 15 FPS THE GAME'S CLOCK SLOWS DOWN (AT 12 FPS,",
+            "80 % SPEED). PATCHED, IT KEEPS REAL TIME DOWN TO 4 FPS.",
+            "NEEDS A RESTART.",
         ],
         "DARNER_TREE_QUALITY" => [
             "PATCHES THE GAME'S TREE QUALITY TIER. ABOVE STOCK",
