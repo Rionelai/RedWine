@@ -88,3 +88,4 @@ Shader coverage review and ports, 2026-12-01 (all source GPL-3.0-or-later):
   DARNER_EXP_AMBIENT_CLEAN), AES-NI texture digests (DARNER_DIGEST_AES,
   Hydra's DARNER_EXP_DIGEST_AES). All OFF by default here, each an F1 item.
 - VIctory-Hydra 3425e05c (GPL-3.0): DARNER_TREE_QUALITY / DARNER_VOLUMETRIC_QUALITY game patches (engine.rs, sites and replace_ecx_imm); PLAY_FACES_FIX as F1 FACES ON, HAZE OUT.
+- foxhound 18336b12 (readmet3xt-lab, after Kajcsi's VIctory-NVIDIA PR #319, GPL-3.0): the idea of a longer simulation step below 15 fps; here as DARNER_MAX_STEP_MS=250, a byte-checked GAME PATCH of the step function's 1/15 s load (engine.rs, sites found for 1.0.2.1), OFF by default, F1 item.
