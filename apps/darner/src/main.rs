@@ -431,6 +431,10 @@ enum Command {
     /// driver or the card changes; `DARNER_WARM_BAD=0` tries those again too.
     #[cfg(windows)]
     Warm {
+        /// The title's folder: its shaders are translated first, and only the pipelines
+        /// earlier runs used are made where they left a list (older launchers, XSEmu's
+        /// custom runners among them, pre-cache with `warm --jobs N <folder>`).
+        paths: Vec<PathBuf>,
         /// Processes at once (default: two thirds of the logical cores).
         #[arg(long)]
         jobs: Option<usize>,
@@ -778,7 +782,15 @@ fn main() -> Result<()> {
             translate::precompile(paths, jobs.map(NonZeroUsize::get))
         }
         #[cfg(windows)]
-        Command::Warm { jobs, limit, again, used, these } => warm::run(jobs, limit, again, used, these),
+        Command::Warm { paths, jobs, limit, again, used, these } => {
+            let used = if paths.is_empty() {
+                used
+            } else {
+                translate::precompile(paths, jobs)?;
+                used || !again && warm::used_pipelines_recorded()?
+            };
+            warm::run(jobs, limit, again, used, these)
+        }
         #[cfg(windows)]
         Command::Preload { paths, jobs, used, all } => {
             // The launcher and the F1 menu's restart pass it as a switch.
@@ -1186,6 +1198,9 @@ mod tests {
         use clap::Parser;
 
         assert!(super::Cli::try_parse_from(["darner", "preload", "--used", "--all"]).is_err());
+        // XSEmu's custom runners pre-cache with `warm --jobs N <game folder>` (older launchers too).
+        let cli = super::Cli::try_parse_from(["victory", "warm", "--jobs", "4", r"C:\game"]).unwrap();
+        assert!(matches!(cli.command, super::Command::Warm { ref paths, jobs: Some(4), .. } if paths.len() == 1));
     }
 
 }
