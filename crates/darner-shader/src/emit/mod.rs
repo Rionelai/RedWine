@@ -456,7 +456,7 @@ pub(crate) fn bvh_no_hit_for(
 /// is exact, so the switch is for telling a translator fault from a
 /// clean-up fault, and for measuring what the clean-up is worth.
 /// `DARNER_SHADER_OPT`:
-/// - unset: every pass (`511`).
+/// - unset: every pass except `WIDE` (`447`; RedWine: WIDE slows NVIDIA's pipeline builds).
 /// - `0`: none (the module as the lowering made it).
 /// - a number (decimal or `0x` hex): those passes; 1 dead code, 2 constants
 ///   and identities, 4 one instruction for one value, 8 what a branch taken
@@ -2562,7 +2562,7 @@ mod tests {
     fn the_clean_up_switch_parses_or_runs_every_pass() {
         let (all, usual) = (super::bitcode::opt::ALL, super::bitcode::opt::DEFAULT);
         assert_eq!(all, 511, "every pass including WIDE");
-        assert_eq!(usual, all, "every pass, WIDE too");
+        assert_eq!(usual, all & !super::bitcode::opt::WIDE, "every pass except WIDE");
         assert_eq!(parse_shader_opt(None), usual);
         assert_eq!(parse_shader_opt(Some("0")), 0);
         assert_eq!(parse_shader_opt(Some(" 1 ")), 1);
