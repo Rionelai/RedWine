@@ -77,10 +77,11 @@ Settings, saves, caches and logs are in `%LOCALAPPDATA%\darner`.
 
 RedWine can be added to [XSEmu](https://github.com/zortos293/XSEmu) as a custom runner:
 in XSEmu, add a custom runner with `https://github.com/Rionelai/RedWine`. XSEmu builds
-`darner.exe` from this repository's source (it needs Git, Rust and the Visual Studio C++
+RedWine from this repository's source (as `victory.exe`, the name XSEmu builds; the
+same program as `darner.exe`) (it needs Git, Rust and the Visual Studio C++
 tools, as its card says), then starts the game with `darner play` and fills the shader
-cache with `darner shaders` and `darner warm --used`. The folders `apps/victory` and
-`crates/victory-formats` exist only so XSEmu recognises the checkout; they are not built.
+cache with `darner shaders` and `darner warm --used`. `apps/victory` builds the same
+`main.rs` under that name, and `crates/victory-formats` is only a marker XSEmu looks for.
 XSEmu keeps its own settings and cache for the runner, apart from `%LOCALAPPDATA%\darner`.
 
 ## Reporting a problem or sharing results

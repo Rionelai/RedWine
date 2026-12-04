@@ -786,6 +786,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
+name = "victory"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "clap",
+ "darner-core",
+ "darner-formats",
+ "darner-game",
+ "darner-hle",
+ "darner-loader",
+ "darner-pe",
+ "darner-shader",
+ "memchr",
+ "tempfile",
+ "walkdir",
+ "windows-sys",
+]
+
+[[package]]
 name = "walkdir"
 version = "2.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -2,9 +2,10 @@
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
 # Fixtures are standalone crates built on demand by integration tests.
-# apps/victory and crates/victory-formats are markers for launchers that look for a
-# VIctory-shaped checkout (XSEmu's custom runners); they are not built.
-exclude = ["tests/fixtures", "apps/victory", "crates/victory-formats"]
+# crates/victory-formats is a marker for launchers that look for a VIctory-shaped
+# checkout (XSEmu's custom runners); it is not built. apps/victory builds darner's own
+# main.rs as victory.exe for them (see its Cargo.toml).
+exclude = ["tests/fixtures", "crates/victory-formats"]
 
 [workspace.package]
 version = "0.1.0"

@@ -1,4 +1,4 @@
-// Marker, not built: the program is apps/darner (`cargo build -p darner --bin darner`).
+// Read by XSEmu, not compiled: apps/victory/Cargo.toml builds ../darner/src/main.rs as victory.exe.
 //
 // Launchers that take VIctory-shaped source checkouts (XSEmu's custom runners) read this
 // file for the program's command line. darner.exe has the commands they look for:
