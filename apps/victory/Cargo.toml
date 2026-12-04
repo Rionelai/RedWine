@@ -1,0 +1,8 @@
+# Marker, not built (excluded in the workspace's Cargo.toml). Launchers that take
+# VIctory-shaped source checkouts (XSEmu's custom runners) look for this file and read the
+# package and binary to build from it: RedWine's program is the `darner` package's `darner`.
+[package]
+name = "darner"
+
+[[bin]]
+name = "darner"

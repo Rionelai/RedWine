@@ -1,0 +1,4 @@
+# Marker, not built (excluded in the workspace's Cargo.toml), for launchers that check a
+# checkout's shape (XSEmu's custom runners). The formats crate is crates/darner-formats.
+[package]
+name = "darner-formats-marker"
