@@ -1,0 +1,1 @@
+Marker, not data. XSEmu downloads this file from Marvisak/VIctory when it is missing, and that repository is gone (404) since the takedowns, so its install failed. RedWine does not use it: the tables are crates/darner-formats/src/bcpack-tables.bin.

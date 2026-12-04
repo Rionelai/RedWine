@@ -47,6 +47,8 @@
 *.bin
 # The one exception (docs/asset-policy.md): the BCPack format's constant tables.
 !/crates/darner-formats/src/bcpack-tables.bin
+# A text marker for XSEmu (crates/victory-formats/Cargo.toml says why), not tables.
+!/crates/victory-formats/src/bcpack-tables.bin
 *.dat
 *.pak
 *.rpf

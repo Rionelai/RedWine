@@ -33,6 +33,10 @@ const ALLOWED_NAMES: &[&str] = &[
 /// Paths explicitly exempted, with a reason. Keep this empty if at all possible.
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
+        "crates/victory-formats/src/bcpack-tables.bin",
+        "a one-line text marker, not tables: XSEmu fetches this path from a repository that is gone when it is missing (crates/victory-formats is its marker folder, not built)",
+    ),
+    (
         "crates/darner-hle/gdk/abi.cpp",
         "our own C++ adapter (gdk-validation feature): sizeof/offsetof checks compiled against the user's installed GDK headers; no SDK code or declarations in it",
     ),
