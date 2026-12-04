@@ -82,21 +82,18 @@ pub const BARRIERS: u32 = 256;
 pub const MODULE: u32 = DEAD | FOLD | REUSE | FACTS | LOADS | LICM | BARRIERS;
 /// Every pass.
 pub const ALL: u32 = MODULE | FIRST | WIDE;
-/// The passes that run when nothing says which: every one but [`WIDE`] (`511` asks for it:
-/// -0.25 ms of an RTX 2080 Ti's replayed frame, 2026-12-02).
-/// RedWine: off by default (2026-12-04, RTX 3070): NVIDIA's driver built pipelines
-/// ~2.5x slower with it, ~20x with LICM_CBUF too, so a preload took hours.
-pub const DEFAULT: u32 = ALL & !WIDE;
+/// The passes that run when nothing says which: every one, [`WIDE`] too
+/// (2026-12-02: -0.25 ms of an RTX 2080 Ti's replayed frame; `447` leaves it out).
+pub const DEFAULT: u32 = ALL;
 
 /// `DARNER_LICM_CBUF`: which loop-invariant reads leave loops from blocks that run
-/// conditionally ([`Module::can_hoist`]): 1 constant buffer rows at constant
-/// indices, 2 also descriptor handles, 0 (the default here) neither. On an RTX 2080 Ti (boat scene, 2026-12-02)
+/// conditionally ([`Module::can_hoist`]): 1 (the default) constant buffer rows at constant
+/// indices, 2 also descriptor handles, 0 neither. On an RTX 2080 Ti (boat scene, 2026-12-02)
 /// 1 took 2.8 ms of the card's frame: the lighting gathers' ray march read 125 rows each step.
-/// RedWine keeps it at 0: on an RTX 3070 it made NVIDIA's pipeline builds ~2.5x slower (2026-12-04).
 /// Keyed by the shader cache.
 fn licm_cbuf() -> u32 {
     static LEVEL: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *LEVEL.get_or_init(|| std::env::var("DARNER_LICM_CBUF").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0))
+    *LEVEL.get_or_init(|| std::env::var("DARNER_LICM_CBUF").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(1))
 }
 
 /// What the instructions a module writes use, of the features a shader
@@ -6111,8 +6108,8 @@ mod tests {
         k.m.terminate(exit, Term::Ret);
 
         k.m.optimise(LICM);
-        // (0 by default here: the row stays; with DARNER_LICM_CBUF=1 it leaves the loop)
-        assert_eq!(!k.m.blocks[guarded].body.contains(&inst_id(row)), licm_cbuf() >= 1, "the constant row leaves the loop only with the switch");
+        assert!(licm_cbuf() >= 1, "the default moves constant rows");
+        assert!(!k.m.blocks[guarded].body.contains(&inst_id(row)), "the constant row leaves the loop");
         assert!(k.m.blocks[guarded].body.contains(&inst_id(moving)), "a row at the loop's index stays");
     }
 
